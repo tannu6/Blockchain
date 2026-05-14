@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArbitrumVerse — Web3 Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ==================== RESET & BASE ==================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #060810;
+  --bg2: #0c1120;
+  --bg3: #111827;
+  --surface: #141d2e;
+  --surface2: #1a2540;
+  --border: #1e2e4a;
+  --border2: #243352;
+  --blue: #2563ff;
+  --blue2: #4f83ff;
+  --cyan: #00d4ff;
+  --cyan2: #00fff0;
+  --orange: #ff6b35;
+  --green: #00e676;
+  --red: #ff4444;
+  --text: #e8edf8;
+  --text2: #8fa4c8;
+  --text3: #4a6080;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-display);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ==================== NAV ==================== */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(6, 8, 16, 0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--cyan);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.nav-logo span { color: var(--orange); }
+
+.nav-links {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+}
+
+.nav-links a {
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text2);
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.03em;
+}
+.nav-links a:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+.nav-links a.active {
+  color: var(--cyan);
+  background: rgba(0, 212, 255, 0.08);
+  border-color: rgba(0, 212, 255, 0.3);
+}
+
+/* ==================== PAGES ==================== */
+.page { display: none; padding-top: 64px; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ==================== PAGE 1 — HOME ==================== */
+#page-home {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37,99,255,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 20%, rgba(0,212,255,0.08) 0%, transparent 50%),
+    var(--bg);
+}
+
+.hero {
+  padding: 6rem 2rem 4rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.25);
+  border-radius: 100px;
+  padding: 0.35rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--cyan);
+  margin-bottom: 2rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--cyan);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+}
+
+.hero h1 {
+  font-size: clamp(2.8rem, 7vw, 6rem);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.5rem;
+}
+
+.hero h1 .line2 { color: var(--cyan); }
+.hero h1 .line3 { 
+  -webkit-text-stroke: 1px var(--blue2);
+  color: transparent;
+}
+
+.hero-desc {
+  font-size: 1.1rem;
+  color: var(--text2);
+  max-width: 580px;
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  font-weight: 400;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: white;
+  border: none;
+  padding: 0.85rem 2rem;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.01em;
+}
+.btn-primary:hover { background: var(--blue2); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(37,99,255,0.4); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border2);
+  padding: 0.85rem 2rem;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.05); }
+
+/* Stats strip */
+.stats-strip {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: center;
+  gap: 4rem;
+  flex-wrap: wrap;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  letter-spacing: -0.03em;
+}
+.stat-label { font-size: 0.7rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.2rem; }
+
+/* Why L2 section */
+.section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.75rem;
+}
+.section-title {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+  line-height: 1.1;
+}
+.section-sub {
+  color: var(--text2);
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 560px;
+  margin-bottom: 3rem;
+}
+
+/* Why L2 cards */
+.why-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.why-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.2s;
+}
+.why-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.why-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.why-card:hover::before { opacity: 1; }
+
+.why-card .card-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+.why-card h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  color: var(--text);
+}
+.why-card p {
+  font-size: 0.88rem;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+/* Features grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.feature-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: all 0.2s;
+}
+.feature-item:hover { border-color: var(--blue); background: var(--surface2); }
+
+.feature-icon {
+  width: 40px; height: 40px;
+  background: rgba(37,99,255,0.12);
+  border: 1px solid rgba(37,99,255,0.25);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+.feature-item h4 { font-size: 0.95rem; font-weight: 700; }
+.feature-item p { font-size: 0.8rem; color: var(--text2); line-height: 1.6; }
+
+/* Arbitrum highlight */
+.arb-highlight {
+  background: linear-gradient(135deg, rgba(37,99,255,0.1), rgba(0,212,255,0.05));
+  border: 1px solid rgba(37,99,255,0.3);
+  border-radius: 20px;
+  padding: 3rem;
+  margin-top: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.arb-highlight::after {
+  content: 'ARB';
+  position: absolute;
+  right: -1rem;
+  bottom: -2rem;
+  font-size: 8rem;
+  font-weight: 800;
+  color: rgba(37,99,255,0.05);
+  pointer-events: none;
+  letter-spacing: -0.05em;
+}
+.arb-highlight h3 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: var(--cyan);
+}
+.arb-highlight p {
+  color: var(--text2);
+  line-height: 1.7;
+  font-size: 0.95rem;
+  max-width: 680px;
+}
+.arb-tag {
+  display: inline-block;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.2);
+  color: var(--cyan);
+  border-radius: 6px;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1rem;
+  display: inline-flex;
+}
+
+/* Footer */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: gap;
+  gap: 1rem;
+}
+.footer-left { font-size: 0.85rem; color: var(--text2); }
+.footer-left strong { color: var(--text); }
+.footer-right {
+  display: flex;
+  gap: 1.5rem;
+}
+.footer-right a {
+  font-size: 0.8rem;
+  color: var(--text3);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  transition: color 0.2s;
+}
+.footer-right a:hover { color: var(--cyan); }
+
+/* ==================== PAGE 2 — CONCEPTS ==================== */
+#page-concepts { background: var(--bg); }
+
+.page-header {
+  padding: 4rem 2rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.concepts-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+
+.concept-block {}
+.concept-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.concept-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .compare-grid { grid-template-columns: 1fr; }
+}
+
+.compare-card {
+  border-radius: 16px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.compare-card.left {
+  background: rgba(255,107,53,0.06);
+  border: 1px solid rgba(255,107,53,0.2);
+}
+.compare-card.right {
+  background: rgba(0,212,255,0.06);
+  border: 1px solid rgba(0,212,255,0.2);
+}
+
+.compare-card .cc-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.compare-card.left .cc-label { color: var(--orange); }
+.compare-card.right .cc-label { color: var(--cyan); }
+
+.compare-card .cc-name {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin-bottom: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.cc-traits {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.cc-traits li {
+  font-size: 0.85rem;
+  color: var(--text2);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  line-height: 1.5;
+}
+.cc-traits li::before {
+  content: '—';
+  color: var(--text3);
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+}
+
+.vs-badge {
+  position: absolute;
+  top: -0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+.concepts-row {
+  position: relative;
+}
+.vs-text {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 100px;
+  letter-spacing: 0.08em;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Key comparison table */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compare-table th {
+  background: var(--surface2);
+  padding: 1rem 1.5rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  border-bottom: 1px solid var(--border);
+}
+.compare-table th:first-child { color: var(--text3); }
+.compare-table th.col-a { color: var(--orange); }
+.compare-table th.col-b { color: var(--cyan); }
+.compare-table td {
+  padding: 0.9rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table tr:hover td { background: var(--surface); }
+.compare-table td:first-child {
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ==================== PAGE 3 — LIVE PRICES ==================== */
+#page-prices { background: var(--bg); }
+
+.prices-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+.refresh-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.last-updated {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text3);
+}
+
+.btn-refresh {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-refresh:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn-refresh.spinning .refresh-icon { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.refresh-icon { display: inline-block; transition: transform 0.2s; }
+
+.prices-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.price-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.75rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+.price-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  transition: opacity 0.3s;
+}
+.price-card.up::before { background: var(--green); opacity: 1; }
+.price-card.down::before { background: var(--red); opacity: 1; }
+.price-card:hover { transform: translateY(-3px); border-color: var(--border2); box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
+
+.pc-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.coin-icon {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.coin-icon.btc { background: rgba(247,147,26,0.15); color: #f7931a; border: 1px solid rgba(247,147,26,0.3); }
+.coin-icon.eth { background: rgba(98,126,234,0.15); color: #627eea; border: 1px solid rgba(98,126,234,0.3); }
+.coin-icon.sol { background: rgba(153,69,255,0.15); color: #9945ff; border: 1px solid rgba(153,69,255,0.3); }
+.coin-icon.matic { background: rgba(130,71,229,0.15); color: #8247e5; border: 1px solid rgba(130,71,229,0.3); }
+.coin-icon.arb { background: rgba(40,160,240,0.15); color: #28a0f0; border: 1px solid rgba(40,160,240,0.3); }
+.coin-icon.bnb { background: rgba(243,186,47,0.15); color: #f3ba2f; border: 1px solid rgba(243,186,47,0.3); }
+
+.coin-info {}
+.coin-name { font-size: 1rem; font-weight: 700; }
+.coin-symbol {
+  font-size: 0.7rem;
+  color: var(--text3);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.coin-price {
+  font-size: 2rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+.coin-price.loading { color: var(--text3); animation: shimmer 1.5s infinite; }
+@keyframes shimmer {
+  0%,100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.coin-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+.coin-change.up { background: rgba(0,230,118,0.1); color: var(--green); }
+.coin-change.down { background: rgba(255,68,68,0.1); color: var(--red); }
+.coin-change.neutral { background: var(--surface2); color: var(--text3); }
+
+.change-arrow { font-size: 0.9rem; }
+
+.error-msg {
+  background: rgba(255,68,68,0.08);
+  border: 1px solid rgba(255,68,68,0.2);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  display: none;
+}
+
+/* ==================== PAGE 4 — BLOCK SIMULATOR ==================== */
+#page-simulator { background: var(--bg); }
+
+.sim-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+.sim-info {
+  background: rgba(0,212,255,0.04);
+  border: 1px solid rgba(0,212,255,0.15);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2.5rem;
+  font-size: 0.85rem;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.sim-info strong { color: var(--cyan); }
+
+.blocks-chain {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.chain-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  position: relative;
+}
+.chain-connector::before, .chain-connector::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.chain-connector.broken { color: var(--red); }
+.chain-connector.broken::before, .chain-connector.broken::after { background: rgba(255,68,68,0.3); }
+
+.block-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.block-card.valid { border-color: rgba(0,230,118,0.3); }
+.block-card.invalid { border-color: rgba(255,68,68,0.3); }
+
+.block-header {
+  background: var(--surface2);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.block-title {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text2);
+  letter-spacing: 0.05em;
+}
+.block-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.25rem 0.7rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.block-status.valid { background: rgba(0,230,118,0.1); color: var(--green); border: 1px solid rgba(0,230,118,0.25); }
+.block-status.invalid { background: rgba(255,68,68,0.1); color: var(--red); border: 1px solid rgba(255,68,68,0.25); }
+.block-status.pending { background: rgba(255,200,0,0.1); color: #ffc800; border: 1px solid rgba(255,200,0,0.25); }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.block-body { padding: 1.5rem; }
+
+.field-row {
+  margin-bottom: 1.25rem;
+}
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.4rem;
+}
+.field-input {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.field-input:focus { border-color: var(--blue2); }
+.field-input[readonly] { color: var(--text2); cursor: default; }
+
+.hash-display {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--cyan);
+  word-break: break-all;
+  line-height: 1.5;
+  min-height: 3rem;
+  transition: all 0.3s;
+}
+.hash-display.valid-hash { color: var(--green); border-color: rgba(0,230,118,0.3); }
+.hash-display.invalid-hash { color: var(--red); border-color: rgba(255,68,68,0.3); }
+.hash-display.empty { color: var(--text3); }
+
+.block-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-mine {
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: var(--bg);
+  border: none;
+  padding: 0.65rem 1.75rem;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.btn-mine:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,255,0.4); }
+.btn-mine:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-reset {
+  background: transparent;
+  color: var(--text3);
+  border: 1px solid var(--border);
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.btn-reset:hover { border-color: var(--text3); color: var(--text); }
+
+.mining-progress {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text3);
+  flex: 1;
+}
+.mining-progress.active { color: #ffc800; animation: shimmer 0.8s infinite; }
+
+.nonce-display {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text3);
+}
+
+/* insight box */
+.insight-box {
+  margin-top: 3rem;
+  background: linear-gradient(135deg, rgba(37,99,255,0.08), rgba(0,212,255,0.04));
+  border: 1px solid rgba(37,99,255,0.25);
+  border-radius: 16px;
+  padding: 2rem;
+}
+.insight-box h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--blue2);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.insight-box p {
+  font-size: 0.88rem;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.insight-box p + p { margin-top: 0.75rem; }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 768px) {
+  nav { padding: 0 1rem; }
+  .nav-links a { padding: 0.35rem 0.6rem; font-size: 0.68rem; }
+  .hero { padding: 3rem 1rem 2rem; }
+  .section { padding: 3rem 1rem; }
+  .stats-strip { gap: 2rem; }
+  footer { flex-direction: column; text-align: center; }
+  .page-header { padding: 2rem 1rem 1.5rem; }
+  .concepts-container, .prices-container, .sim-container { padding: 2rem 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== NAV ==================== -->
+<nav>
+  <div class="nav-logo" onclick="navigate('home')">Arbitrum<span>Verse</span></div>
+  <ul class="nav-links">
+    <li><a id="nav-home" class="active" onclick="navigate('home')">Home</a></li>
+    <li><a id="nav-concepts" onclick="navigate('concepts')">Concepts</a></li>
+    <li><a id="nav-prices" onclick="navigate('prices')">Live Prices</a></li>
+    <li><a id="nav-simulator" onclick="navigate('simulator')">Simulator</a></li>
+  </ul>
+</nav>
+
+<!-- ==================== PAGE 1 — HOME ==================== -->
+<div id="page-home" class="page active">
+
+  <section class="hero">
+    <div class="hero-badge">Arbitrum & Layer 2 — Web3 Explorer</div>
+    <h1>
+      Beyond the<br>
+      <span class="line2">Main Chain.</span><br>
+      <span class="line3">Faster. Cheaper.</span>
+    </h1>
+    <p class="hero-desc">
+      Explore how Arbitrum and Layer 2 solutions are transforming Ethereum — 
+      making Web3 accessible, affordable, and scalable for everyone.
+    </p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="navigate('concepts')">Explore Concepts</button>
+      <button class="btn-secondary" onclick="navigate('simulator')">Try Block Simulator</button>
+    </div>
+  </section>
+
+  <div class="stats-strip">
+    <div class="stat-item">
+      <div class="stat-num">~0.01¢</div>
+      <div class="stat-label">Avg. Arbitrum tx fee</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">10x+</div>
+      <div class="stat-label">Faster than Ethereum L1</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Ethereum compatible</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">$1B+</div>
+      <div class="stat-label">TVL on Arbitrum</div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-label">The Problem</div>
+    <div class="section-title">Why Ethereum Needed Layer 2</div>
+    <p class="section-sub">Ethereum's success became its biggest challenge. High demand led to congestion, slow transactions, and fees that priced out everyday users.</p>
+
+    <div class="why-cards">
+      <div class="why-card">
+        <div class="card-icon">⛽</div>
+        <h3>Gas Fees Exploded</h3>
+        <p>During peak demand, simple Ethereum transactions cost $50–$200+ in gas fees. DeFi and NFTs became inaccessible to most people globally.</p>
+      </div>
+      <div class="why-card">
+        <div class="card-icon">🐢</div>
+        <h3>Limited Throughput</h3>
+        <p>Ethereum processes ~15 transactions per second on Layer 1. Visa handles 24,000+ TPS. This bottleneck limits what Web3 can realistically achieve at scale.</p>
+      </div>
+      <div class="why-card">
+        <div class="card-icon">🔒</div>
+        <h3>Security vs. Scalability</h3>
+        <p>Ethereum can't simply increase block size without compromising decentralization or security. The trilemma required a more elegant solution.</p>
+      </div>
+    </div>
+
+    <div class="arb-highlight" style="margin-top: 3rem;">
+      <div class="arb-tag">What is Arbitrum?</div>
+      <h3>Arbitrum is Ethereum — but faster and cheaper.</h3>
+      <p>
+        Arbitrum is an Optimistic Rollup Layer 2 built on top of Ethereum. It executes transactions off the main chain in batches, then posts a compressed summary back to Ethereum for final security. You get Ethereum's trust and decentralization, without paying for every computation on L1.
+      </p>
+      <p style="margin-top:1rem; color: var(--text2); font-size:0.88rem; line-height:1.7;">
+        <strong style="color:var(--cyan)">Real-World Benefit:</strong> Deploying a smart contract on Ethereum mainnet can cost $50–$500. The same deployment on Arbitrum costs less than a dollar. DeFi protocols, NFT marketplaces, and games can now serve millions of users without crushing them with fees.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0;">
+    <div class="section-label">Key Features</div>
+    <div class="section-title">What Makes Arbitrum Stand Out</div>
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon">⚡</div>
+        <h4>Optimistic Rollups</h4>
+        <p>Transactions are assumed valid by default. Fraud proofs only needed if disputed — making it fast and efficient.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🛡️</div>
+        <h4>Ethereum Security</h4>
+        <p>Final settlement happens on Ethereum L1. Your assets inherit the full security of Ethereum's validator network.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🔧</div>
+        <h4>EVM Compatible</h4>
+        <p>Any Solidity smart contract works on Arbitrum without modification. Deploy your existing Ethereum code directly.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">💸</div>
+        <h4>Dramatically Lower Fees</h4>
+        <p>Transaction costs are 10–100x cheaper than Ethereum mainnet, enabling microtransactions and accessible DeFi.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🌐</div>
+        <h4>Decentralized</h4>
+        <p>Not controlled by a single company. The ARB governance token lets the community make protocol decisions.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🔗</div>
+        <h4>Bridge Support</h4>
+        <p>Move ETH and ERC-20 tokens between Ethereum and Arbitrum seamlessly via the official Arbitrum Bridge.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-left">
+      Built by <strong>Your Name</strong> · Arbitrum Builder Pods · Batch 2025
+    </div>
+    <div class="footer-right">
+      <a href="https://github.com/yourusername" target="_blank">GitHub</a>
+      <a href="https://arbitrum.io" target="_blank">Arbitrum.io</a>
+      <a href="https://coingecko.com" target="_blank">CoinGecko</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== PAGE 2 — CONCEPTS ==================== -->
+<div id="page-concepts" class="page">
+
+  <div class="page-header">
+    <div class="section-label">Reference Guide</div>
+    <div class="section-title">Core Web3 Concepts</div>
+    <p style="color:var(--text2); font-size:0.95rem; margin-top:0.5rem;">Side-by-side comparisons to demystify the building blocks of Web3.</p>
+  </div>
+
+  <div class="concepts-container">
+
+    <!-- Web2 vs Web3 -->
+    <div class="concept-block">
+      <div class="concept-title">01 — Web2 vs Web3</div>
+      <div class="compare-grid" style="position:relative;">
+        <div class="vs-text">VS</div>
+        <div class="compare-card left">
+          <div class="cc-label">Old Web</div>
+          <div class="cc-name">Web2</div>
+          <ul class="cc-traits">
+            <li>Controlled by centralized companies (Google, Meta, AWS)</li>
+            <li>Users are the product — data is harvested and monetized</li>
+            <li>Permissioned: need approval to build/use platforms</li>
+            <li>Single points of failure — one server down = service down</li>
+            <li>Trust requires legal contracts and brand reputation</li>
+            <li>Value flows to platform owners, not creators or users</li>
+          </ul>
+        </div>
+        <div class="compare-card right">
+          <div class="cc-label">New Web</div>
+          <div class="cc-name">Web3</div>
+          <ul class="cc-traits">
+            <li>Decentralized — no single entity controls the network</li>
+            <li>Users own their data and digital assets via wallets</li>
+            <li>Permissionless — anyone can deploy or interact freely</li>
+            <li>Resilient — distributed nodes mean no single failure point</li>
+            <li>Trust enforced by code — smart contracts are transparent</li>
+            <li>Value flows directly to participants via tokens and NFTs</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ethereum vs Bitcoin -->
+    <div class="concept-block">
+      <div class="concept-title">02 — Ethereum vs Bitcoin</div>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th class="col-a">Bitcoin (BTC)</th>
+            <th class="col-b">Ethereum (ETH)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Primary Purpose</td>
+            <td>Digital store of value — "digital gold"</td>
+            <td>Programmable blockchain — world computer</td>
+          </tr>
+          <tr>
+            <td>Smart Contracts</td>
+            <td>Limited scripting only, not Turing-complete</td>
+            <td>Full smart contracts via Solidity / EVM</td>
+          </tr>
+          <tr>
+            <td>Consensus</td>
+            <td>Proof of Work — miners solve puzzles</td>
+            <td>Proof of Stake — validators stake ETH</td>
+          </tr>
+          <tr>
+            <td>Supply Cap</td>
+            <td>Hard cap of 21 million BTC forever</td>
+            <td>No hard cap; issuance reduced post-Merge</td>
+          </tr>
+          <tr>
+            <td>Block Time</td>
+            <td>~10 minutes per block</td>
+            <td>~12 seconds per block</td>
+          </tr>
+          <tr>
+            <td>Ecosystem</td>
+            <td>Payments, Lightning Network, custody</td>
+            <td>DeFi, NFTs, DAOs, Layer 2s, gaming</td>
+          </tr>
+          <tr>
+            <td>Launched</td>
+            <td>January 2009 by Satoshi Nakamoto</td>
+            <td>July 2015 by Vitalik Buterin</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Public Key vs Private Key -->
+    <div class="concept-block">
+      <div class="concept-title">03 — Public Key vs Private Key</div>
+      <div class="compare-grid" style="position:relative;">
+        <div class="vs-text">VS</div>
+        <div class="compare-card left">
+          <div class="cc-label">Share Freely</div>
+          <div class="cc-name">Public Key</div>
+          <ul class="cc-traits">
+            <li>Your blockchain "address" — like a bank account number</li>
+            <li>Safe to share publicly so others can send you funds</li>
+            <li>Mathematically derived from your private key</li>
+            <li>Used to verify that a signature came from you</li>
+            <li>Example: 0x71C7...3F2A (40 hex characters)</li>
+          </ul>
+        </div>
+        <div class="compare-card right">
+          <div class="cc-label">Never Share</div>
+          <div class="cc-name">Private Key</div>
+          <ul class="cc-traits">
+            <li>The master password — whoever holds it, owns the funds</li>
+            <li>Used to sign transactions and prove ownership</li>
+            <li>256-bit random number — essentially unguessable</li>
+            <li>Cannot be recovered if lost — no "forgot password"</li>
+            <li>Example: 7a2f8...b3e1 (64 hex characters — keep secret!)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blockchain vs Traditional DB -->
+    <div class="concept-block">
+      <div class="concept-title">04 — Blockchain vs Traditional Databases</div>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th class="col-a">Traditional Database</th>
+            <th class="col-b">Blockchain</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Control</td>
+            <td>Centralized admin has full read/write access</td>
+            <td>Distributed — no single admin, governed by consensus</td>
+          </tr>
+          <tr>
+            <td>Mutability</td>
+            <td>Any record can be updated or deleted at any time</td>
+            <td>Immutable — once written, history cannot be altered</td>
+          </tr>
+          <tr>
+            <td>Transparency</td>
+            <td>Private by default; access controlled by the owner</td>
+            <td>Public and auditable — anyone can verify the ledger</td>
+          </tr>
+          <tr>
+            <td>Trust Model</td>
+            <td>Trust the institution running the database</td>
+            <td>Trust the math — cryptography enforces rules</td>
+          </tr>
+          <tr>
+            <td>Performance</td>
+            <td>Very fast — millions of ops per second possible</td>
+            <td>Slower — consensus across nodes adds latency</td>
+          </tr>
+          <tr>
+            <td>Best Used For</td>
+            <td>Internal systems, speed-critical apps, private data</td>
+            <td>Shared ledgers, finance, identity, supply chain proofs</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="footer-left">Built by <strong>Your Name</strong> · Arbitrum Builder Pods · Batch 2025</div>
+    <div class="footer-right">
+      <a href="https://github.com/yourusername" target="_blank">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== PAGE 3 — LIVE PRICES ==================== -->
+<div id="page-prices" class="page">
+
+  <div class="page-header">
+    <div class="section-label">Real-Time Data</div>
+    <div class="section-title">Live Crypto Prices</div>
+    <p style="color:var(--text2); font-size:0.95rem; margin-top:0.5rem;">Live market data from CoinGecko — no API key required.</p>
+  </div>
+
+  <div class="prices-container">
+    <div class="refresh-row">
+      <div class="last-updated" id="last-updated">Fetching data...</div>
+      <button class="btn-refresh" id="btn-refresh" onclick="fetchPrices()">
+        <span class="refresh-icon" id="refresh-icon">↻</span>
+        Refresh
+      </button>
+    </div>
+
+    <div id="error-msg" class="error-msg">
+      ⚠️ Could not fetch prices. CoinGecko may be rate-limiting. Please wait a moment and try again.
+    </div>
+
+    <div class="prices-grid" id="prices-grid">
+      <!-- Cards injected by JS -->
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="footer-left">Built by <strong>Your Name</strong> · Arbitrum Builder Pods · Batch 2025</div>
+    <div class="footer-right">
+      <a href="https://github.com/yourusername" target="_blank">GitHub</a>
+      <a href="https://coingecko.com" target="_blank">CoinGecko API</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== PAGE 4 — BLOCK SIMULATOR ==================== -->
+<div id="page-simulator" class="page">
+
+  <div class="page-header">
+    <div class="section-label">Interactive Demo</div>
+    <div class="section-title">Block Mining Simulator</div>
+    <p style="color:var(--text2); font-size:0.95rem; margin-top:0.5rem;">See hashing, nonces, and chain immutability in action — powered by real SHA-256.</p>
+  </div>
+
+  <div class="sim-container">
+
+    <div class="sim-info">
+      <strong>How it works:</strong> Each block hashes its data + previous hash + nonce using SHA-256. Mining finds a nonce that produces a hash starting with "00" (Proof-of-Work). When you change Block 1's data, its hash changes — breaking Block 2 which depends on it. That's <strong>immutability</strong>.
+    </div>
+
+    <div class="blocks-chain">
+
+      <!-- Block 1 -->
+      <div class="block-card" id="block1-card">
+        <div class="block-header">
+          <div class="block-title">BLOCK #1 — GENESIS</div>
+          <div class="block-status pending" id="block1-status"><div class="status-dot"></div> <span>Pending</span></div>
+        </div>
+        <div class="block-body">
+          <div class="field-row">
+            <div class="field-label">Previous Hash</div>
+            <input class="field-input" readonly value="0000000000000000000000000000000000000000000000000000000000000000" id="b1-prevhash">
+          </div>
+          <div class="field-row">
+            <div class="field-label">Block Data</div>
+            <input class="field-input" id="b1-data" placeholder="Enter transaction data..." value="Alice sends 1 ETH to Bob">
+          </div>
+          <div class="field-row">
+            <div class="field-label">Nonce</div>
+            <input class="field-input" id="b1-nonce" type="number" value="0" min="0">
+          </div>
+          <div class="field-row">
+            <div class="field-label">Block Hash (SHA-256)</div>
+            <div class="hash-display empty" id="b1-hash">— Not computed yet —</div>
+          </div>
+        </div>
+        <div class="block-footer">
+          <button class="btn-mine" id="btn-mine1" onclick="mineBlock(1)">⛏ Mine Block</button>
+          <button class="btn-reset" onclick="resetBlock(1)">Reset</button>
+          <span class="mining-progress" id="mine1-progress"></span>
+          <span class="nonce-display" id="mine1-nonce"></span>
+        </div>
+      </div>
+
+      <!-- Chain connector -->
+      <div class="chain-connector" id="chain-connector">
+        ⛓ PREV HASH LINKED
+      </div>
+
+      <!-- Block 2 -->
+      <div class="block-card" id="block2-card">
+        <div class="block-header">
+          <div class="block-title">BLOCK #2</div>
+          <div class="block-status pending" id="block2-status"><div class="status-dot"></div> <span>Pending</span></div>
+        </div>
+        <div class="block-body">
+          <div class="field-row">
+            <div class="field-label">Previous Hash (← from Block 1)</div>
+            <input class="field-input" readonly id="b2-prevhash" value="Waiting for Block 1...">
+          </div>
+          <div class="field-row">
+            <div class="field-label">Block Data</div>
+            <input class="field-input" id="b2-data" placeholder="Enter transaction data..." value="Bob sends 0.5 ETH to Carol">
+          </div>
+          <div class="field-row">
+            <div class="field-label">Nonce</div>
+            <input class="field-input" id="b2-nonce" type="number" value="0" min="0">
+          </div>
+          <div class="field-row">
+            <div class="field-label">Block Hash (SHA-256)</div>
+            <div class="hash-display empty" id="b2-hash">— Not computed yet —</div>
+          </div>
+        </div>
+        <div class="block-footer">
+          <button class="btn-mine" id="btn-mine2" onclick="mineBlock(2)" disabled>⛏ Mine Block</button>
+          <button class="btn-reset" onclick="resetBlock(2)">Reset</button>
+          <span class="mining-progress" id="mine2-progress"></span>
+          <span class="nonce-display" id="mine2-nonce"></span>
+        </div>
+      </div>
+
+    </div><!-- /blocks-chain -->
+
+    <div class="insight-box">
+      <h3>💡 The Core Insight</h3>
+      <p>Try this: Mine both blocks successfully. Then go back and change the data in Block 1. Watch Block 1's hash change — and Block 2 immediately becomes <strong style="color:var(--red)">invalid</strong> because its "Previous Hash" no longer matches.</p>
+      <p>This cascading invalidation is exactly why blockchains are immutable. To rewrite history, an attacker would need to re-mine every block that follows — computationally infeasible on a real network with thousands of nodes.</p>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="footer-left">Built by <strong>Your Name</strong> · Arbitrum Builder Pods · Batch 2025</div>
+    <div class="footer-right">
+      <a href="https://github.com/yourusername" target="_blank">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+// ========== NAVIGATION ==========
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  window.scrollTo(0, 0);
+
+  if (page === 'prices') {
+    initPrices();
+  }
+}
+
+// ========== PAGE 3: LIVE PRICES ==========
+const COINS = [
+  { id: 'bitcoin',  name: 'Bitcoin',  symbol: 'BTC', icon: '₿', cls: 'btc' },
+  { id: 'ethereum', name: 'Ethereum', symbol: 'ETH', icon: 'Ξ', cls: 'eth' },
+  { id: 'solana',   name: 'Solana',   symbol: 'SOL', icon: '◎', cls: 'sol' },
+  { id: 'matic-network', name: 'Polygon', symbol: 'MATIC', icon: '⬡', cls: 'matic' },
+  { id: 'arbitrum', name: 'Arbitrum', symbol: 'ARB', icon: '🔵', cls: 'arb' },
+  { id: 'binancecoin', name: 'BNB', symbol: 'BNB', icon: '🔶', cls: 'bnb' },
+];
+
+let pricesInitialized = false;
+
+function initPrices() {
+  if (!pricesInitialized) {
+    buildPriceCards();
+    pricesInitialized = true;
+    fetchPrices();
+  }
+}
+
+function buildPriceCards() {
+  const grid = document.getElementById('prices-grid');
+  grid.innerHTML = COINS.map(c => `
+    <div class="price-card" id="card-${c.id}">
+      <div class="pc-header">
+        <div class="coin-icon ${c.cls}">${c.icon}</div>
+        <div class="coin-info">
+          <div class="coin-name">${c.name}</div>
+          <div class="coin-symbol">${c.symbol}</div>
+        </div>
+      </div>
+      <div class="coin-price loading" id="price-${c.id}">$—</div>
+      <div class="coin-change neutral" id="change-${c.id}">
+        <span class="change-arrow">○</span>
+        <span id="changeval-${c.id}">—%</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function fetchPrices() {
+  const btn = document.getElementById('btn-refresh');
+  const icon = document.getElementById('refresh-icon');
+  const errMsg = document.getElementById('error-msg');
+  btn.classList.add('spinning');
+  errMsg.style.display = 'none';
+
+  const ids = COINS.map(c => c.id).join(',');
+  const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    COINS.forEach(c => {
+      const coinData = data[c.id];
+      const priceEl = document.getElementById('price-' + c.id);
+      const changeEl = document.getElementById('change-' + c.id);
+      const changeValEl = document.getElementById('changeval-' + c.id);
+      const card = document.getElementById('card-' + c.id);
+
+      if (coinData) {
+        const price = coinData.usd;
+        const change = coinData.usd_24h_change;
+
+        priceEl.textContent = '$' + price.toLocaleString('en-US', { minimumFractionDigits: price > 1 ? 2 : 4, maximumFractionDigits: price > 1 ? 2 : 6 });
+        priceEl.classList.remove('loading');
+
+        if (change !== undefined && change !== null) {
+          const isUp = change >= 0;
+          changeEl.className = 'coin-change ' + (isUp ? 'up' : 'down');
+          changeEl.querySelector('.change-arrow').textContent = isUp ? '▲' : '▼';
+          changeValEl.textContent = (isUp ? '+' : '') + change.toFixed(2) + '%';
+          card.className = 'price-card ' + (isUp ? 'up' : 'down');
+        }
+      }
+    });
+
+    const now = new Date();
+    document.getElementById('last-updated').textContent =
+      'Last updated: ' + now.toLocaleTimeString();
+
+  } catch (err) {
+    errMsg.style.display = 'block';
+    document.getElementById('last-updated').textContent = 'Fetch failed — try again';
+  } finally {
+    btn.classList.remove('spinning');
+  }
+}
+
+// ========== PAGE 4: BLOCK SIMULATOR ==========
+
+// SHA-256 via Web Crypto API
+async function sha256(message) {
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+let block1Hash = null;
+let block1Mined = false;
+let block2Mined = false;
+let isMining = false;
+
+// Watch Block 1 data for changes
+document.addEventListener('DOMContentLoaded', () => {
+  const b1Data = document.getElementById('b1-data');
+  const b1Nonce = document.getElementById('b1-nonce');
+  if (b1Data) {
+    b1Data.addEventListener('input', onBlock1Change);
+    b1Nonce.addEventListener('input', onBlock1ManualChange);
+  }
+
+  const b2Data = document.getElementById('b2-data');
+  if (b2Data) {
+    b2Data.addEventListener('input', onBlock2Change);
+  }
+});
+
+async function onBlock1Change() {
+  if (block1Mined) {
+    // Recompute hash with current nonce
+    const data = document.getElementById('b1-data').value;
+    const nonce = document.getElementById('b1-nonce').value;
+    const prevHash = document.getElementById('b1-prevhash').value;
+    const newHash = await sha256(prevHash + data + nonce);
+
+    block1Hash = newHash;
+    document.getElementById('b1-hash').textContent = newHash;
+
+    const isValid = newHash.startsWith('00');
+    updateBlockUI(1, isValid ? 'valid' : 'invalid', newHash);
+
+    // Cascade to block 2
+    document.getElementById('b2-prevhash').value = newHash;
+    if (block2Mined) {
+      await recheckBlock2();
+    }
+
+    updateChainConnector();
+  }
+}
+
+async function onBlock1ManualChange() {
+  // same as above
+  await onBlock1Change();
+}
+
+async function onBlock2Change() {
+  if (block2Mined) {
+    await recheckBlock2();
+  }
+}
+
+async function recheckBlock2() {
+  const data = document.getElementById('b2-data').value;
+  const nonce = document.getElementById('b2-nonce').value;
+  const prevHash = document.getElementById('b2-prevhash').value;
+  const hash = await sha256(prevHash + data + nonce);
+  document.getElementById('b2-hash').textContent = hash;
+  const isValid = hash.startsWith('00');
+  updateBlockUI(2, isValid ? 'valid' : 'invalid', hash);
+}
+
+async function mineBlock(blockNum) {
+  if (isMining) return;
+  if (blockNum === 2 && !block1Mined) {
+    alert('Mine Block 1 first!');
+    return;
+  }
+  isMining = true;
+
+  const btnId = 'btn-mine' + blockNum;
+  const progressId = 'mine' + blockNum + '-progress';
+  const nonceId = 'mine' + blockNum + '-nonce';
+  const btn = document.getElementById(btnId);
+  const progress = document.getElementById(progressId);
+  const nonceDisplay = document.getElementById(nonceId);
+  btn.disabled = true;
+
+  const data = document.getElementById('b' + blockNum + '-data').value;
+  const prevHash = document.getElementById('b' + blockNum + '-prevhash').value;
+
+  let nonce = 0;
+  let found = false;
+
+  progress.className = 'mining-progress active';
+  progress.textContent = 'Mining...';
+
+  // Use async loop with periodic UI updates
+  const BATCH = 50;
+  while (!found) {
+    for (let i = 0; i < BATCH; i++) {
+      const hash = await sha256(prevHash + data + nonce);
+      if (hash.startsWith('00')) {
+        found = true;
+        document.getElementById('b' + blockNum + '-nonce').value = nonce;
+        document.getElementById('b' + blockNum + '-hash').textContent = hash;
+        updateBlockUI(blockNum, 'valid', hash);
+        progress.className = 'mining-progress';
+        progress.textContent = '✓ Mined in ' + nonce + ' attempts';
+        nonceDisplay.textContent = '';
+
+        if (blockNum === 1) {
+          block1Hash = hash;
+          block1Mined = true;
+          document.getElementById('b2-prevhash').value = hash;
+          document.getElementById('btn-mine2').disabled = false;
+          updateChainConnector();
+        } else {
+          block2Mined = true;
+        }
+        break;
+      }
+      nonce++;
+    }
+    if (!found) {
+      nonceDisplay.textContent = 'nonce: ' + nonce;
+      await new Promise(r => setTimeout(r, 0)); // yield to browser
+    }
+  }
+
+  btn.disabled = false;
+  isMining = false;
+}
+
+function updateBlockUI(blockNum, status, hash) {
+  const card = document.getElementById('block' + blockNum + '-card');
+  const statusEl = document.getElementById('block' + blockNum + '-status');
+  const hashEl = document.getElementById('b' + blockNum + '-hash');
+
+  card.className = 'block-card ' + status;
+
+  if (status === 'valid') {
+    statusEl.className = 'block-status valid';
+    statusEl.innerHTML = '<div class="status-dot"></div><span>Valid ✓</span>';
+    hashEl.className = 'hash-display valid-hash';
+  } else if (status === 'invalid') {
+    statusEl.className = 'block-status invalid';
+    statusEl.innerHTML = '<div class="status-dot"></div><span>Invalid ✗</span>';
+    hashEl.className = 'hash-display invalid-hash';
+  } else {
+    statusEl.className = 'block-status pending';
+    statusEl.innerHTML = '<div class="status-dot"></div><span>Pending</span>';
+    hashEl.className = 'hash-display empty';
+  }
+}
+
+function updateChainConnector() {
+  const connector = document.getElementById('chain-connector');
+  const b2PrevHash = document.getElementById('b2-prevhash').value;
+  if (block1Hash && block1Hash === b2PrevHash) {
+    connector.className = 'chain-connector';
+    connector.textContent = '⛓ PREV HASH LINKED';
+  } else {
+    connector.className = 'chain-connector broken';
+    connector.textContent = '⛓ CHAIN BROKEN — Block 2 invalid!';
+  }
+}
+
+function resetBlock(blockNum) {
+  if (blockNum === 1) {
+    document.getElementById('b1-data').value = 'Alice sends 1 ETH to Bob';
+    document.getElementById('b1-nonce').value = '0';
+    document.getElementById('b1-hash').textContent = '— Not computed yet —';
+    document.getElementById('b1-hash').className = 'hash-display empty';
+    updateBlockUI(1, 'pending', '');
+    block1Hash = null;
+    block1Mined = false;
+
+    // Also reset block 2 dependency
+    document.getElementById('b2-prevhash').value = 'Waiting for Block 1...';
+    document.getElementById('btn-mine2').disabled = true;
+    if (block2Mined) resetBlock(2);
+    updateChainConnector();
+  } else {
+    document.getElementById('b2-data').value = 'Bob sends 0.5 ETH to Carol';
+    document.getElementById('b2-nonce').value = '0';
+    document.getElementById('b2-hash').textContent = '— Not computed yet —';
+    document.getElementById('b2-hash').className = 'hash-display empty';
+    updateBlockUI(2, 'pending', '');
+    block2Mined = false;
+    document.getElementById('mine2-progress').textContent = '';
+  }
+}
+</script>
+
+</body>
+</html>
